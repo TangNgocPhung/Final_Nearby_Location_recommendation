@@ -9,10 +9,7 @@ import {
 } from 'react';
 import {
   Activity,
-  AlertTriangle,
   BarChart3,
-  CheckCircle2,
-  Clock3,
   Download,
   KeyRound,
   LoaderCircle,
@@ -369,49 +366,6 @@ function OverviewTab({
     (sum, item) => sum + item.count,
     0,
   );
-  const coveredFields = coverage
-    .slice(0, 6)
-    .reduce((sum, item) => sum + item.value, 0);
-  const coverageScore = data.pois ? coveredFields / (data.pois * 6) : 0;
-  const lastEventAgeMinutes = data.lastEventAt
-    ? Math.max(
-        0,
-        Math.round(
-          ((loadedAt?.getTime() ?? new Date(data.lastEventAt).getTime()) -
-            new Date(data.lastEventAt).getTime()) /
-            60_000,
-        ),
-      )
-    : null;
-  const telemetryStale =
-    lastEventAgeMinutes === null || lastEventAgeMinutes > 120;
-  const systemStatus = data.eventsFailed
-    ? { label: 'Cần xử lý', tone: 'destructive' as const, icon: AlertTriangle }
-    : telemetryStale
-      ? { label: 'Thiếu dữ liệu mới', tone: 'warning' as const, icon: Clock3 }
-      : data.eventsPending
-        ? { label: 'Đang xử lý', tone: 'warning' as const, icon: Clock3 }
-        : {
-            label: 'Hoạt động tốt',
-            tone: 'success' as const,
-            icon: CheckCircle2,
-          };
-  const alerts = [
-    data.eventsFailed > 0
-      ? `${numberFormat.format(data.eventsFailed)} sự kiện xử lý lỗi cần kiểm tra`
-      : null,
-    data.eventsPending > 0
-      ? `${numberFormat.format(data.eventsPending)} sự kiện đang nằm trong hàng đợi`
-      : null,
-    telemetryStale
-      ? data.lastEventAt
-        ? `Chưa nhận sự kiện mới trong ${numberFormat.format(lastEventAgeMinutes ?? 0)} phút`
-        : 'Chưa ghi nhận sự kiện hệ thống nào'
-      : null,
-    data.lockedUsers > 0
-      ? `${numberFormat.format(data.lockedUsers)} tài khoản đang bị khoá`
-      : null,
-  ].filter((item): item is string => Boolean(item));
 
   return (
     <div className="flex flex-col gap-4">
@@ -468,84 +422,6 @@ function OverviewTab({
         </div>
       </div>
       <ErrorLine message={error} />
-
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.9fr)]">
-        <section
-          className={cn(
-            'rounded-xl border p-4',
-            systemStatus.tone === 'destructive' &&
-              'border-destructive/30 bg-destructive/[0.04]',
-            systemStatus.tone === 'warning' &&
-              'border-amber-500/30 bg-amber-500/[0.05]',
-            systemStatus.tone === 'success' &&
-              'border-emerald-500/30 bg-emerald-500/[0.05]',
-          )}
-        >
-          <div className="flex items-start gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-background shadow-sm ring-1 ring-border/70">
-              <systemStatus.icon
-                className={cn(
-                  'size-5',
-                  systemStatus.tone === 'destructive' && 'text-destructive',
-                  systemStatus.tone === 'warning' &&
-                    'text-amber-600 dark:text-amber-400',
-                  systemStatus.tone === 'success' &&
-                    'text-emerald-600 dark:text-emerald-400',
-                )}
-              />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-muted-foreground">
-                Trạng thái hệ thống
-              </p>
-              <p className="text-lg font-semibold">{systemStatus.label}</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {alerts.length > 0
-                  ? `${alerts.length} mục cần chú ý`
-                  : 'Không phát hiện vấn đề vận hành trong dữ liệu hiện tại.'}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="rounded-xl border border-border/70 bg-card p-4">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-medium text-muted-foreground">
-                Chất lượng dữ liệu POI
-              </p>
-              <p className="text-lg font-semibold">
-                {formatShare(coverageScore)} hoàn thiện trung bình
-              </p>
-            </div>
-            <span className="text-2xl font-semibold text-emerald-600 tabular-nums dark:text-emerald-400">
-              {numberFormat.format(data.pois)}
-            </span>
-          </div>
-          <Meter share={coverageScore} />
-          <p className="mt-2 text-xs text-muted-foreground">
-            Tính trên đánh giá, liên hệ, giờ mở cửa, ảnh, bài giới thiệu và
-            video.
-          </p>
-        </section>
-      </div>
-
-      {alerts.length > 0 && (
-        <section className="rounded-xl border border-amber-500/25 bg-amber-500/[0.04] p-3">
-          <div className="flex items-center gap-2 text-sm font-medium">
-            <AlertTriangle className="size-4 text-amber-600 dark:text-amber-400" />
-            Cần chú ý
-          </div>
-          <ul className="mt-2 grid gap-1 text-xs text-muted-foreground md:grid-cols-2">
-            {alerts.map((alert) => (
-              <li key={alert} className="flex gap-2">
-                <span aria-hidden>•</span>
-                <span>{alert}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {tiles.map((tile) => (
